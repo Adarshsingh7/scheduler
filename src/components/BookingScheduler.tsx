@@ -142,13 +142,13 @@ const canvasWrapClass = 'relative overflow-hidden bg-white dark:bg-zinc-950';
 const canvasGridClass = 'relative w-full overflow-hidden';
 const gridLineClass = 'absolute left-0 right-0 h-px bg-zinc-200 dark:bg-zinc-800';
 const eventCardClass =
-	'absolute box-border flex min-w-0 overflow-hidden rounded-xl border-0 px-2 py-1.5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.08),0_8px_24px_rgba(15,23,42,0.08)]';
+	'absolute box-border flex min-w-0 flex-col items-start overflow-hidden rounded-xl border-0 px-2 py-1.5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.08),0_8px_24px_rgba(15,23,42,0.08)]';
 const allDayCardClass =
 	'flex h-7 w-full items-center overflow-hidden rounded-lg px-2.5 text-left text-[0.78rem] font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.06)]';
 const eventTitleClass =
 	'block min-w-0 whitespace-normal break-words text-[0.85rem] font-semibold leading-tight';
 const eventMetaClass =
-	'block overflow-hidden text-ellipsis whitespace-nowrap text-[0.72rem] opacity-90';
+	'block overflow-hidden text-ellipsis whitespace-nowrap text-[0.72rem] leading-none opacity-90';
 const hoverBandClass =
 	'pointer-events-none absolute left-0 right-0 z-[1000] h-px bg-zinc-900/20';
 const hoverLabelClass =
@@ -364,16 +364,18 @@ const computeEventVisuals = (
 		container.backgroundSize = '20px 20px';
 		container.backgroundPosition = '0 0, 10px 10px';
 		container.backgroundColor = defaultDriverColor;
-		subject.display = 'inline-block';
+		subject.display = 'block';
 		subject.padding = '0 4px';
 		subject.backgroundColor = driverColor;
 		subject.borderRadius = '4px';
-		subject.maxWidth = 'fit-content';
+		subject.width = '100%';
+		subject.maxWidth = '100%';
 		time.display = 'block';
 		time.backgroundColor = driverColor;
 		time.padding = '0 4px';
 		time.borderRadius = '4px';
-		time.maxWidth = 'fit-content';
+		time.width = 'fit-content';
+		time.maxWidth = '100%';
 	} else if (booking.userId && booking.status === 1) {
 		container.background = `repeating-linear-gradient(-40deg, ${driverColor}, ${driverColor} 10px, rgb(187, 187, 187) 20px)`;
 		container.backgroundColor = driverColor;
@@ -562,7 +564,7 @@ export const BookingScheduler = forwardRef<BookingSchedulerHandle, BookingSchedu
 			const showTime = !compact;
 			return (
 				<>
-					<div className='grid min-w-0 gap-0.5 pr-14'>
+					<div className='grid min-w-0 w-full gap-0'>
 						<div className='flex min-w-0 items-start gap-1'>
 							{visuals.cardBadge ? (
 								<span
@@ -579,8 +581,8 @@ export const BookingScheduler = forwardRef<BookingSchedulerHandle, BookingSchedu
 							<strong
 								className={
 									compact
-										? 'block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[0.78rem] font-semibold'
-										: eventTitleClass
+										? 'block min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-[0.78rem] font-semibold'
+										: `${eventTitleClass} flex-1`
 								}
 								style={{ color: visuals.textColor, ...visuals.subject }}
 							>
@@ -590,7 +592,7 @@ export const BookingScheduler = forwardRef<BookingSchedulerHandle, BookingSchedu
 						{showTime ? (
 							<span
 								className={eventMetaClass}
-								style={{ color: visuals.textColor, ...visuals.time }}
+								style={{ marginTop: '1px', color: visuals.textColor, ...visuals.time }}
 							>
 								{format(event.startTime, 'HH:mm')} - {format(event.endTime, 'HH:mm')}
 							</span>
