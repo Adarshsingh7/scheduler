@@ -5,12 +5,13 @@ import {
 
 const baseDate = new Date();
 baseDate.setSeconds(0, 0);
+baseDate.setHours(0, 0, 0, 0);
 
-const createTime = (hours: number, minutes: number) =>
+const createTime = (dayOffset: number, hours: number, minutes: number) =>
 	new Date(
 		baseDate.getFullYear(),
 		baseDate.getMonth(),
-		baseDate.getDate(),
+		baseDate.getDate() + dayOffset,
 		hours,
 		minutes,
 		0,
@@ -21,45 +22,6 @@ const seededValue = (seed: number) => {
 	const x = Math.sin(seed * 9999.91) * 10000;
 	return x - Math.floor(x);
 };
-
-const allDayBookings: BookingEvent[] = [
-	{
-		eventId: 'evt-0',
-		title: 'Driver availability locked',
-		startTime: createTime(0, 0),
-		endTime: createTime(23, 59),
-		color: '#111827',
-		textColor: '#f9fafb',
-		allDay: true,
-	},
-	{
-		eventId: 'evt-0b',
-		title: 'Airport transfer priority',
-		startTime: createTime(0, 0),
-		endTime: createTime(23, 59),
-		color: '#dbeafe',
-		textColor: '#1d4ed8',
-		allDay: true,
-	},
-	{
-		eventId: 'evt-0c',
-		title: 'Fleet maintenance window',
-		startTime: createTime(0, 0),
-		endTime: createTime(23, 59),
-		color: '#dcfce7',
-		textColor: '#166534',
-		allDay: true,
-	},
-	{
-		eventId: 'evt-0d',
-		title: 'VIP booking watchlist',
-		startTime: createTime(0, 0),
-		endTime: createTime(23, 59),
-		color: '#fef3c7',
-		textColor: '#92400e',
-		allDay: true,
-	}
-];
 
 const bookingTitles = [
 	'City pickup',
@@ -98,13 +60,37 @@ const palette = [
 
 const slotMinutes = 30;
 const schedulerEndMinutes = 23 * 60;
-const timedBookingCount = 44;
+const dayOffsets = Array.from({ length: 11 }, (_, index) => index - 5);
+const totalBookingCount = 1000;
+const allDayBookingCount = 55;
+const timedBookingCount = totalBookingCount - allDayBookingCount;
 
-const timedBookings: BookingEvent[] = Array.from({ length: 44 }, (_, index) => {
+const allDayBookings: BookingEvent[] = Array.from(
+	{ length: allDayBookingCount },
+	(_, index) => {
+		const dayOffset = dayOffsets[index % dayOffsets.length];
+		const tone = palette[index % palette.length];
+		return {
+			eventId: `all-${index + 1}`,
+			title: `${['Driver availability locked', 'Airport priority', 'Fleet window', 'VIP watchlist', 'School coverage'][index % 5]} ${index + 1}`,
+			startTime: createTime(dayOffset, 0, 0),
+			endTime: createTime(dayOffset, 23, 0),
+			color: tone.color,
+			textColor: tone.textColor,
+			allDay: true,
+			description: `All-day dispatch note for day ${dayOffset}`,
+		};
+	},
+);
+
+const timedBookings: BookingEvent[] = Array.from({ length: timedBookingCount }, (_, index) => {
+	const dayOffset = dayOffsets[index % dayOffsets.length];
 	const cluster = Math.floor(seededValue(index + 1) * 4);
 	const slotCount = schedulerEndMinutes / slotMinutes;
-	const baseSlot = Math.floor((index / timedBookingCount) * slotCount);
-	const jitterSlots = Math.floor(seededValue(index + 11) * 3) - 1;
+	const bookingsPerDay = Math.ceil(timedBookingCount / dayOffsets.length);
+	const indexInDay = Math.floor(index / dayOffsets.length);
+	const baseSlot = Math.floor((indexInDay / bookingsPerDay) * slotCount);
+	const jitterSlots = Math.floor(seededValue(index + 11) * 5) - 2;
 	const startSlot = Math.min(Math.max(baseSlot + jitterSlots, 0), slotCount - 2);
 	const startTotalMinutes = startSlot * slotMinutes;
 	const startHour = Math.floor(startTotalMinutes / 60);
@@ -128,8 +114,8 @@ const timedBookings: BookingEvent[] = Array.from({ length: 44 }, (_, index) => {
 	return {
 		eventId: `evt-${index + 1}`,
 		title: `${bookingTitles[titleIndex]} ${index + 1}`,
-		startTime: createTime(startHour, startMinute),
-		endTime: createTime(endHour, endMinute),
+		startTime: createTime(dayOffset, startHour, startMinute),
+		endTime: createTime(dayOffset, endHour, endMinute),
 		color: tone.color,
 		textColor: tone.textColor,
 		userId: index % 6 === 0 ? 4 : null,

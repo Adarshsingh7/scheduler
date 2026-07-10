@@ -85,6 +85,7 @@ type LayoutEvent = NormalizedEvent & {
 
 const dayStartHour = 0;
 const dragSnapMinutes = 1;
+const dayMinutes = 24 * 60;
 const canvasMinutes = 23 * 60;
 const timelineScale = 1.45;
 const canvasHeight = canvasMinutes * timelineScale;
@@ -305,6 +306,11 @@ const layoutEvents = (items: NormalizedEvent[]): LayoutEvent[] => {
 		const laneCount = Math.max(lanes.length, 1);
 		cluster.forEach((event) => {
 			const lane = lanes.findIndex((candidate) => candidate.includes(event));
+			let laneSpan = 1;
+			for (let nextLane = lane + 1; nextLane < laneCount; nextLane += 1) {
+				if (lanes[nextLane].some((item) => overlaps(item, event))) break;
+				laneSpan += 1;
+			}
 			const startMinutes =
 				(event.startTime.getHours() - dayStartHour) * 60 +
 				event.startTime.getMinutes();
@@ -325,7 +331,7 @@ const layoutEvents = (items: NormalizedEvent[]): LayoutEvent[] => {
 					top,
 					height,
 					left: (lane / laneCount) * 100,
-					width: 100 / laneCount,
+					width: (laneSpan / laneCount) * 100,
 				});
 		});
 	}
@@ -742,7 +748,7 @@ export const BookingScheduler = forwardRef<BookingSchedulerHandle, BookingSchedu
 							type='button'
 							className={iconButtonClass}
 							aria-label='Previous day'
-							onClick={() => handleNavigate(-canvasMinutes)}
+							onClick={() => handleNavigate(-dayMinutes)}
 						>
 							‹
 						</button>
@@ -750,7 +756,7 @@ export const BookingScheduler = forwardRef<BookingSchedulerHandle, BookingSchedu
 							type='button'
 							className={iconButtonClass}
 							aria-label='Next day'
-							onClick={() => handleNavigate(canvasMinutes)}
+							onClick={() => handleNavigate(dayMinutes)}
 						>
 							›
 						</button>
