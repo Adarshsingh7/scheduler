@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@keyframes currentTimeGlow {
+	0%,
+	100% {
+		opacity: 0.62;
+		filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.45));
+	}
+
+	50% {
+		opacity: 1;
+		filter: drop-shadow(0 0 9px rgba(239, 68, 68, 0.9));
+	}
+}

@@ -132,6 +132,13 @@ const timedBookings: BookingEvent[] = Array.from({ length: 44 }, (_, index) => {
 		endTime: createTime(endHour, endMinute),
 		color: tone.color,
 		textColor: tone.textColor,
+		userId: index % 6 === 0 ? 4 : null,
+		suggestedUserId: index % 6 === 1 ? 8 : null,
+		backgroundColorRGB: tone.color,
+		status: index % 6 === 0 ? 1 : 0,
+		scope: index % 10 === 0 ? 4 : 0,
+		paymentStatus: index % 10 === 0 ? 2 : undefined,
+		isASAP: index % 13 === 0,
 		description: `Assigned to dispatcher lane ${cluster + 1}`,
 		location: locations[locationIndex],
 	};

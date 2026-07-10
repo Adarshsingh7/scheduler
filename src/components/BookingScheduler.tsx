@@ -88,6 +88,8 @@ const dragSnapMinutes = 1;
 const canvasMinutes = 23 * 60;
 const timelineScale = 1.45;
 const canvasHeight = canvasMinutes * timelineScale;
+const bookingLaneGapPx = 0.5;
+const bookingVerticalGapPx = 0.5;
 const defaultDriverColor = '#795548';
 
 const minutesToTop = (minutes: number) => (minutes / canvasMinutes) * canvasHeight;
@@ -99,54 +101,62 @@ const snapToStep = (minutes: number) =>
 	Math.round(minutes / dragSnapMinutes) * dragSnapMinutes;
 
 const shellClass =
-	'flex h-screen min-h-0 w-full flex-col overflow-hidden border border-zinc-200/80 bg-white/90 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_40px_rgba(15,23,42,0.08)] backdrop-blur-md md:rounded-[20px]';
+	'flex h-screen min-h-0 w-full flex-col overflow-hidden rounded-sm border border-zinc-200/80 bg-white/90 text-zinc-950 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_40px_rgba(15,23,42,0.08)] backdrop-blur-md transition-colors dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100';
 const stickyHeaderClass =
-	'sticky top-0 z-10 flex justify-between gap-3 border-b border-zinc-200 bg-white/90 px-5 py-3 backdrop-blur-md max-lg:flex-col max-lg:px-4';
-const headerLeftClass = 'flex flex-wrap items-center gap-2';
-const headerControlsClass = 'flex flex-wrap items-center gap-2 max-lg:w-full';
+	'sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-zinc-200 bg-white/95 px-4 py-2.5 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur-md max-lg:flex-col max-lg:items-stretch dark:border-zinc-800 dark:bg-zinc-950/95';
+const headerLeftClass =
+	'flex flex-wrap items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50/80 p-1 shadow-inner shadow-zinc-200/50 dark:border-zinc-800 dark:bg-zinc-900/80 dark:shadow-none';
+const headerControlsClass = 'flex flex-wrap items-center justify-end gap-2 max-lg:w-full max-lg:justify-start';
 const iconButtonClass =
-	'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-lg leading-none text-zinc-900 shadow-sm transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/10';
+	'inline-flex h-8 w-8 items-center justify-center rounded-lg text-lg leading-none text-zinc-500 transition-colors hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/10 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100/20';
 const dateButtonClass =
-	'inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-950 shadow-sm transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/10';
+	'inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-semibold text-zinc-950 shadow-sm ring-1 ring-zinc-200 transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/10 dark:bg-zinc-800 dark:text-zinc-50 dark:ring-zinc-700 dark:hover:bg-zinc-700 dark:focus-visible:ring-zinc-100/20';
 const linkButtonClass =
-	'inline-flex h-8 items-center justify-center rounded-md px-2 text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/10';
-const linkButtonActiveClass = 'text-zinc-950 underline underline-offset-4';
-const mergeControlClass = 'inline-flex items-center gap-2 rounded-md border border-zinc-200 bg-white px-2 py-1 shadow-sm';
-const mergeLabelClass = 'text-xs font-medium text-zinc-500';
+	'inline-flex h-8 items-center justify-center rounded-lg px-3 text-xs font-semibold text-zinc-500 transition-colors hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/10 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100/20';
+const linkButtonActiveClass = 'bg-white text-zinc-950 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-50 dark:ring-zinc-700';
+const filterGroupClass =
+	'inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50/80 p-1 shadow-inner shadow-zinc-200/50 dark:border-zinc-800 dark:bg-zinc-900/80 dark:shadow-none';
+const mergeControlClass =
+	'inline-flex h-9 items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900';
+const mergeLabelClass = 'text-xs font-semibold text-zinc-600 dark:text-zinc-300';
 const mergeSwitchClass =
-	'inline-flex h-5 w-9 items-center rounded-full border border-zinc-200 bg-zinc-200 p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/10';
+	'inline-flex h-5 w-9 items-center rounded-full border border-zinc-200 bg-zinc-200 p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-700 dark:focus-visible:ring-zinc-100/20';
 const mergeSwitchKnobClass =
 	'h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform';
+const themeControlClass =
+	'inline-flex h-9 items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900';
+const themeLabelClass = 'text-xs font-semibold text-zinc-600 dark:text-zinc-300';
 const searchInputClass =
-	'min-w-[170px] rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 shadow-sm placeholder:text-zinc-400 focus:border-zinc-300 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 max-lg:w-full';
+	'h-9 min-w-[220px] rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-900 shadow-sm placeholder:text-zinc-400 focus:border-zinc-300 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 max-lg:w-full dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-700 dark:focus:ring-zinc-100/20';
 const schedulerBodyClass = 'relative flex-1 min-h-0 overflow-auto';
 const schedulerGridClass = 'grid min-h-0 grid-cols-[88px_1fr] max-lg:grid-cols-[64px_1fr]';
 const allDayLabelClass =
-	'flex items-center justify-end border-r border-b border-zinc-200 bg-zinc-50/95 px-2.5 text-[0.78rem] font-medium text-zinc-500';
-const allDayLaneClass = 'border-b border-zinc-200 bg-white px-3 py-2';
+	'flex items-center justify-end border-r border-b border-zinc-200 bg-zinc-50/95 px-2.5 text-[0.78rem] font-medium text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/95 dark:text-zinc-400';
+const allDayLaneClass = 'border-b border-zinc-200 bg-white px-3 py-2 dark:border-zinc-800 dark:bg-zinc-950';
 const allDayStackClass = 'grid gap-1.5';
-const timeAxisClass = 'relative border-r border-zinc-200 bg-zinc-50/95';
+const timeAxisClass = 'relative border-r border-zinc-200 bg-zinc-50/95 dark:border-zinc-800 dark:bg-zinc-900/95';
 const timeMarkClass =
-	'absolute right-0 box-border flex -translate-y-1/2 items-center justify-end pr-2.5 text-[0.78rem] text-zinc-500';
-const canvasWrapClass = 'relative overflow-hidden bg-white';
+	'absolute right-0 box-border flex -translate-y-1/2 items-center justify-end pr-2.5 text-[0.78rem] text-zinc-500 dark:text-zinc-400';
+const canvasWrapClass = 'relative overflow-hidden bg-white dark:bg-zinc-950';
 const canvasGridClass = 'relative w-full overflow-hidden';
-const gridLineClass = 'absolute left-0 right-0 h-px bg-zinc-200';
+const gridLineClass = 'absolute left-0 right-0 h-px bg-zinc-200 dark:bg-zinc-800';
 const eventCardClass =
 	'absolute box-border flex min-w-0 overflow-hidden rounded-xl border-0 px-2 py-1.5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.08),0_8px_24px_rgba(15,23,42,0.08)]';
 const allDayCardClass =
 	'flex h-7 w-full items-center overflow-hidden rounded-lg px-2.5 text-left text-[0.78rem] font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.06)]';
 const eventTitleClass =
-	'block overflow-hidden text-ellipsis whitespace-nowrap text-[0.85rem] font-semibold';
+	'block min-w-0 whitespace-normal break-words text-[0.85rem] font-semibold leading-tight';
 const eventMetaClass =
 	'block overflow-hidden text-ellipsis whitespace-nowrap text-[0.72rem] opacity-90';
 const hoverBandClass =
 	'pointer-events-none absolute left-0 right-0 z-[1000] h-px bg-zinc-900/20';
 const hoverLabelClass =
-	'absolute left-2 -translate-y-1/2 rounded bg-white/95 px-1.5 py-0.5 text-[0.75rem] font-semibold text-zinc-900 shadow-md';
-const nowIndicatorClass = 'pointer-events-none absolute left-0 right-0 z-[900] h-0.5 bg-emerald-500/80';
+	'absolute left-2 -translate-y-1/2 rounded bg-white/95 px-1.5 py-0.5 text-[0.75rem] font-semibold text-zinc-900 shadow-md dark:bg-zinc-900/95 dark:text-zinc-100';
+const nowIndicatorClass =
+	'pointer-events-none absolute left-0 right-0 z-[900] h-px bg-red-500 shadow-[0_0_0_1px_rgba(239,68,68,0.16),0_0_14px_rgba(239,68,68,0.75)] animate-[currentTimeGlow_2.8s_ease-in-out_infinite]';
 const agendaViewClass = 'grid min-h-0 content-start gap-3 p-4';
 const agendaCardClass = 'grid gap-1.5 rounded-xl p-3 shadow-sm';
-const emptyStateClass = 'p-6 text-zinc-500';
+const emptyStateClass = 'p-6 text-zinc-500 dark:text-zinc-400';
 const statusBadgeBaseStyle = 'absolute bottom-[2px] right-1 rounded px-[5px] py-px text-[8px] font-medium leading-tight';
 const cardBadgeBaseStyle = 'inline rounded-full border px-1.5 py-0.5 text-[11px] font-bold';
 
@@ -412,6 +422,7 @@ export const BookingScheduler = forwardRef<BookingSchedulerHandle, BookingSchedu
 		const [internalMergeMode, setInternalMergeMode] = useState(false);
 		const [internalDraggedBookingId, setInternalDraggedBookingId] = useState<string | null>(null);
 		const [hoverMinutes, setHoverMinutes] = useState<number | null>(null);
+		const [isDarkMode, setIsDarkMode] = useState(false);
 		const dateInputRef = useRef<HTMLInputElement | null>(null);
 		const schedulerBodyRef = useRef<HTMLDivElement | null>(null);
 		const canvasGridRef = useRef<HTMLDivElement | null>(null);
@@ -545,44 +556,40 @@ export const BookingScheduler = forwardRef<BookingSchedulerHandle, BookingSchedu
 			const showTime = !compact;
 			return (
 				<>
-					<div className='flex items-center gap-1 truncate'>
-						{visuals.cardBadge ? (
-							<span
-								className={cardBadgeBaseStyle}
-								style={{
-									backgroundColor: visuals.cardBadge.background,
-									color: visuals.cardBadge.color,
-									borderColor: visuals.cardBadge.border,
-								}}
+					<div className='grid min-w-0 gap-0.5 pr-14'>
+						<div className='flex min-w-0 items-start gap-1'>
+							{visuals.cardBadge ? (
+								<span
+									className={cardBadgeBaseStyle}
+									style={{
+										backgroundColor: visuals.cardBadge.background,
+										color: visuals.cardBadge.color,
+										borderColor: visuals.cardBadge.border,
+									}}
+								>
+									{visuals.cardBadge.text}
+								</span>
+							) : null}
+							<strong
+								className={
+									compact
+										? 'block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[0.78rem] font-semibold'
+										: eventTitleClass
+								}
+								style={{ color: visuals.textColor, ...visuals.subject }}
 							>
-								{visuals.cardBadge.text}
+								{event.title}
+							</strong>
+						</div>
+						{showTime ? (
+							<span
+								className={eventMetaClass}
+								style={{ color: visuals.textColor, ...visuals.time }}
+							>
+								{format(event.startTime, 'HH:mm')} - {format(event.endTime, 'HH:mm')}
 							</span>
 						) : null}
-						<strong
-							className={eventTitleClass}
-							style={{ color: visuals.textColor, ...visuals.subject }}
-						>
-							{event.title}
-						</strong>
 					</div>
-					{showTime ? (
-						<span
-							className={eventMetaClass}
-							style={{ color: visuals.textColor, ...visuals.time }}
-						>
-							{format(event.startTime, 'HH:mm')} - {format(event.endTime, 'HH:mm')}
-						</span>
-					) : null}
-					{!compact && event.description ? (
-						<small className={eventMetaClass} style={{ color: visuals.textColor }}>
-							{event.description}
-						</small>
-					) : null}
-					{!compact && event.location ? (
-						<small className={eventMetaClass} style={{ color: visuals.textColor }}>
-							{event.location}
-						</small>
-					) : null}
 					{visuals.statusBadge ? (
 						<span
 							className={statusBadgeBaseStyle}
@@ -596,6 +603,24 @@ export const BookingScheduler = forwardRef<BookingSchedulerHandle, BookingSchedu
 					) : null}
 				</>
 			);
+		};
+
+		const getEventTitle = (event: NormalizedEvent) => {
+			const visuals = computeEventVisuals(
+				event.originalBooking,
+				driverData,
+				effectiveMergeMode,
+				effectiveDraggedBookingId,
+			);
+			return [
+				event.title,
+				`${format(event.startTime, 'HH:mm')} - ${format(event.endTime, 'HH:mm')}`,
+				event.description ? `Description: ${event.description}` : null,
+				event.location ? `Location: ${event.location}` : null,
+				visuals.statusBadge ? `Status: ${visuals.statusBadge.text}` : null,
+			]
+				.filter(Boolean)
+				.join('\n');
 		};
 
 		const renderEventCard = (event: NormalizedEvent, layout?: LayoutEvent, compact = false) => {
@@ -633,7 +658,7 @@ export const BookingScheduler = forwardRef<BookingSchedulerHandle, BookingSchedu
 					onMergeDrop?.(eventId);
 					endMergeDrag();
 				},
-				title: `${event.title} ${format(event.startTime, 'HH:mm')} - ${format(event.endTime, 'HH:mm')}`,
+				title: getEventTitle(event),
 				style: {
 					...visuals.container,
 					color: visuals.textColor,
@@ -672,10 +697,10 @@ export const BookingScheduler = forwardRef<BookingSchedulerHandle, BookingSchedu
 					style={{
 						...commonProps.style,
 						position: 'absolute',
-						top: `${layout.top}px`,
-						left: `${layout.left}%`,
-						width: `${layout.width}%`,
-						height: `${layout.height}px`,
+						top: `${layout.top + bookingVerticalGapPx}px`,
+						left: `calc(${layout.left}% + ${bookingLaneGapPx}px)`,
+						width: `calc(${layout.width}% - ${bookingLaneGapPx * 2}px)`,
+						height: `${Math.max(layout.height - bookingVerticalGapPx * 2, 0)}px`,
 					}}
 				>
 					{renderEventBody(event)}
@@ -707,7 +732,7 @@ export const BookingScheduler = forwardRef<BookingSchedulerHandle, BookingSchedu
 
 		return (
 			<section
-				className={shellClass}
+				className={`${shellClass} ${isDarkMode ? 'dark' : ''}`}
 				aria-label='Custom time scheduler'
 				style={{ height }}
 			>
@@ -781,7 +806,7 @@ export const BookingScheduler = forwardRef<BookingSchedulerHandle, BookingSchedu
 							TODAY
 						</button>
 						{showViewToggle ? (
-							<div className='inline-flex gap-1.5' role='tablist' aria-label='View mode'>
+							<div className={filterGroupClass} role='tablist' aria-label='View mode'>
 								<button
 									type='button'
 									className={`${linkButtonClass} ${
@@ -812,6 +837,27 @@ export const BookingScheduler = forwardRef<BookingSchedulerHandle, BookingSchedu
 								onChange={(event) => setSearchQuery(event.target.value)}
 							/>
 						) : null}
+						<div className={themeControlClass}>
+							<span className={themeLabelClass}>Dark</span>
+							<button
+								type='button'
+								role='switch'
+								aria-checked={isDarkMode}
+								aria-label='Dark mode'
+								className={`${mergeSwitchClass} ${
+									isDarkMode ? 'bg-zinc-900 dark:bg-zinc-100' : 'bg-zinc-200'
+								}`}
+								onClick={() => setIsDarkMode((current) => !current)}
+							>
+								<span
+									className={`${mergeSwitchKnobClass} ${
+										isDarkMode
+											? 'translate-x-4 dark:bg-zinc-950'
+											: 'translate-x-0'
+									}`}
+								/>
+							</button>
+						</div>
 					</div>
 				</header>
 
