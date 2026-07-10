@@ -141,7 +141,7 @@ function App() {
 				timeStepMinutes={30}
 			/>
 		</div>
-	);
+	)
 }
 
 export default App;
