@@ -346,6 +346,8 @@ const computeEventVisuals = (
 	draggedBookingId: string | null = null,
 ) => {
 	const driverColor = resolveDriverColor(booking, driverData);
+	const whitePatternColor = 'rgba(255, 255, 255, 0.32)';
+	const solidWhitePatternColor = '#ffffff';
 	const textColor = booking.textColor ?? (isLightColor(driverColor) ? 'black' : 'white');
 	const container: Record<string, string> = {
 		borderRadius: '10px',
@@ -360,10 +362,10 @@ const computeEventVisuals = (
 	const time: Record<string, string> = {};
 
 	if (booking.suggestedUserId && !booking.userId) {
-		container.backgroundImage = `radial-gradient(${driverColor} 40%, transparent 40%), radial-gradient(${driverColor} 40%, transparent 40%)`;
-		container.backgroundSize = '20px 20px';
-		container.backgroundPosition = '0 0, 10px 10px';
-		container.backgroundColor = defaultDriverColor;
+		container.backgroundImage = `radial-gradient(circle at 25% 25%, ${solidWhitePatternColor} 0 10%, transparent 11%), radial-gradient(circle at 75% 75%, ${solidWhitePatternColor} 0 10%, transparent 11%)`;
+		container.backgroundSize = '12px 12px, 12px 12px';
+		container.backgroundPosition = '0 0, 6px 6px';
+		container.backgroundColor = driverColor;
 		subject.display = 'block';
 		subject.padding = '0 4px';
 		subject.backgroundColor = driverColor;
@@ -377,7 +379,9 @@ const computeEventVisuals = (
 		time.width = 'fit-content';
 		time.maxWidth = '100%';
 	} else if (booking.userId && booking.status === 1) {
-		container.background = `repeating-linear-gradient(-40deg, ${driverColor}, ${driverColor} 10px, rgb(187, 187, 187) 20px)`;
+		container.backgroundImage = `linear-gradient(135deg, transparent 0 46%, ${whitePatternColor} 46% 49%, transparent 49% 100%), linear-gradient(45deg, transparent 0 46%, ${whitePatternColor} 46% 49%, transparent 49% 100%)`;
+		container.backgroundSize = '22px 22px, 22px 22px';
+		container.backgroundPosition = '0 0, 0 0';
 		container.backgroundColor = driverColor;
 	} else {
 		container.backgroundColor = driverColor;
